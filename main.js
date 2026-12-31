@@ -587,7 +587,7 @@ function sampleTextAndHearts(count) {
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, off.width, off.height);
   ctx.fillStyle = "#fff";
-  ctx.font = "100px 'Great Vibes', cursive";
+  ctx.font = "140px 'Great Vibes', cursive";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText("for you", off.width * 0.5, off.height * 0.58);
