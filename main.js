@@ -577,7 +577,7 @@ for (let i = 0; i < SMALL_COUNT; i++) {
 scene.add(smallMesh);
 
 // ============================================================================
-// 5. FIREFLIES ("for you" + hearts) — scaled & framed for smartphone portrait
+// 5. FIREFLIES ("for you" + hearts) - Smartphone-safe & larger text
 // ============================================================================
 function sampleTextAndHearts(count) {
   const off = document.createElement("canvas");
@@ -587,10 +587,11 @@ function sampleTextAndHearts(count) {
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, off.width, off.height);
   ctx.fillStyle = "#fff";
-  ctx.font = "160px 'Great Vibes', cursive";
+  // Larger "for you" text
+  ctx.font = "195px 'Great Vibes', cursive";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("for you", off.width * 0.5, off.height * 0.58);
+  ctx.fillText("for you", off.width * 0.5, off.height * 0.54);
 
   const img = ctx.getImageData(0, 0, off.width, off.height).data;
   const textPts = [];
@@ -599,9 +600,9 @@ function sampleTextAndHearts(count) {
       if (img[(y * off.width + x) * 4] > 128) {
         textPts.push(
           new THREE.Vector3(
-            (x / off.width - 0.5) * 5.6,
-            (0.5 - y / off.height) * 2.2 + 9.8,
-            -14
+            (x / off.width - 0.5) * 10.6,
+            (0.5 - y / off.height) * 4.2 + 0.0,
+            0
           )
         );
       }
@@ -612,9 +613,9 @@ function sampleTextAndHearts(count) {
   for (let i = 0; i < count; i++) {
     if (i < count * 0.72 && textPts.length) {
       const p = textPts[i % textPts.length];
-      targets[i * 3] = p.x + (Math.random() - 0.5) * 0.08;
-      targets[i * 3 + 1] = p.y + (Math.random() - 0.5) * 0.08;
-      targets[i * 3 + 2] = p.z + (Math.random() - 0.5) * 0.16;
+      targets[i * 3] = p.x + (Math.random() - 0.5) * 0.1;
+      targets[i * 3 + 1] = p.y + (Math.random() - 0.5) * 0.1;
+      targets[i * 3 + 2] = p.z + (Math.random() - 0.5) * 0.2;
     } else {
       const t = Math.random() * Math.PI * 2;
       const hx = 16 * Math.pow(Math.sin(t), 3);
@@ -623,10 +624,10 @@ function sampleTextAndHearts(count) {
         5 * Math.cos(2 * t) -
         2 * Math.cos(3 * t) -
         Math.cos(4 * t);
-      const side = i % 2 === 0 ? -2.4 : 2.4;
-      targets[i * 3] = side + hx * 0.048;
-      targets[i * 3 + 1] = 10.1 + hy * 0.048;
-      targets[i * 3 + 2] = -14 + (Math.random() - 0.5) * 0.2;
+      const side = i % 2 === 0 ? -4.2 : 4.2;
+      targets[i * 3] = side + hx * 0.068;
+      targets[i * 3 + 1] = 2.6 + hy * 0.068;
+      targets[i * 3 + 2] = (Math.random() - 0.5) * 0.25;
     }
   }
   return targets;
@@ -660,7 +661,10 @@ const t0 = performance.now();
 const FLOWER_TOP_CLEARANCE = 2.4;
 const moonDirTarget = new THREE.Vector3();
 const lookTarget = new THREE.Vector3();
-const formationCenter = new THREE.Vector3(0, 10.0, -14);
+const formationCenter = new THREE.Vector3();
+const formationForward = new THREE.Vector3();
+const formationRight = new THREE.Vector3();
+const formationUp = new THREE.Vector3(0, 1, 0);
 
 function formatClock(progress) {
   const totalMinutes = Math.round(18 * 60 + 30 + progress * (2.5 * 60));
@@ -691,24 +695,13 @@ function animate(now) {
   const k = 1 - Math.min(1, elapsed / 6.5);
   const angle = p * Math.PI * 2.2;
   const radius = 3.2 + k * 24;
-  let camX = Math.cos(angle) * radius;
-  let camZ = Math.sin(angle) * radius;
+  const camX = Math.cos(angle) * radius;
+  const camZ = Math.sin(angle) * radius;
   const minFlowerTopY = getGroundHeight(camX, camZ) + FLOWER_TOP_CLEARANCE;
-  let camY = Math.max(minFlowerTopY, 1.8 + k * 14);
-
-  const form = THREE.MathUtils.smoothstep(p, 0.68, 0.92);
-
-  // Pull camera straight in front of the formation so it never clips on portrait screens
-  const portraitPull = camera.aspect < 1 ? (1 - camera.aspect) * 14 : 0;
-  const targetCamX = 0;
-  const targetCamY = 3.8;
-  const targetCamZ = 4.0 + portraitPull;
-  camX = THREE.MathUtils.lerp(camX, targetCamX, form);
-  camY = THREE.MathUtils.lerp(camY, targetCamY, form);
-  camZ = THREE.MathUtils.lerp(camZ, targetCamZ, form);
-
+  const camY = Math.max(minFlowerTopY, 1.8 + k * 14);
   camera.position.set(camX, camY, camZ);
 
+  const form = THREE.MathUtils.smoothstep(p, 0.68, 0.92);
   const baseLookY = 2.2 + (1 - night) * 1.5;
   lookTarget.set(0, baseLookY, -4);
 
@@ -716,9 +709,23 @@ function animate(now) {
     .copy(skyUniforms.uMoonDir.value)
     .multiplyScalar(28)
     .add(camera.position);
-  lookTarget.lerp(formationCenter, form * 0.92);
-  lookTarget.lerp(moonDirTarget, night * (0.14 * (1 - form)));
+  lookTarget.lerp(new THREE.Vector3(0, 11.2, -14), form * 0.78);
+  lookTarget.lerp(moonDirTarget, night * (0.14 + form * 0.12));
   camera.lookAt(lookTarget);
+
+  // Place formation directly in front of the camera and scale it to fit smartphone screens
+  camera.getWorldDirection(formationForward);
+  formationRight.crossVectors(formationForward, formationUp).normalize();
+  const isPortrait = camera.aspect < 1;
+  const formationDist = isPortrait ? 24 : 18;
+  const formationScale = isPortrait
+    ? THREE.MathUtils.clamp(camera.aspect * 1.48, 0.68, 1.05)
+    : 1.0;
+
+  formationCenter
+    .copy(camera.position)
+    .addScaledVector(formationForward, formationDist);
+  formationCenter.y = Math.max(formationCenter.y + 0.8, 9.5);
 
   const posAttr = fireflyGeo.attributes.position;
   for (let i = 0; i < FIREFLY_COUNT; i++) {
@@ -726,9 +733,21 @@ function animate(now) {
     const sx = fireflyStart[ix] + Math.sin(elapsed * 1.4 + i) * 0.8;
     const sy = fireflyStart[ix + 1] + Math.cos(elapsed * 1.2 + i) * 0.6;
     const sz = fireflyStart[ix + 2] + Math.sin(elapsed + i * 0.5) * 0.8;
-    posAttr.array[ix] = THREE.MathUtils.lerp(sx, fireflyTargets[ix], form);
-    posAttr.array[ix + 1] = THREE.MathUtils.lerp(sy, fireflyTargets[ix + 1], form);
-    posAttr.array[ix + 2] = THREE.MathUtils.lerp(sz, fireflyTargets[ix + 2], form);
+
+    const tx =
+      formationCenter.x +
+      formationRight.x * fireflyTargets[ix] * formationScale +
+      formationForward.x * fireflyTargets[ix + 2] * formationScale;
+    const ty =
+      formationCenter.y + fireflyTargets[ix + 1] * formationScale;
+    const tz =
+      formationCenter.z +
+      formationRight.z * fireflyTargets[ix] * formationScale +
+      formationForward.z * fireflyTargets[ix + 2] * formationScale;
+
+    posAttr.array[ix] = THREE.MathUtils.lerp(sx, tx, form);
+    posAttr.array[ix + 1] = THREE.MathUtils.lerp(sy, ty, form);
+    posAttr.array[ix + 2] = THREE.MathUtils.lerp(sz, tz, form);
   }
   posAttr.needsUpdate = true;
 
