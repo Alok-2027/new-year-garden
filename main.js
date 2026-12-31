@@ -688,24 +688,40 @@ function animate(now) {
   const k = 1 - Math.min(1, elapsed / 6.5);
   const angle = p * Math.PI * 2.2;
   const radius = 3.2 + k * 24;
-  const camX = Math.cos(angle) * radius;
-  const camZ = Math.sin(angle) * radius;
-  const minFlowerTopY = getGroundHeight(camX, camZ) + FLOWER_TOP_CLEARANCE;
-  const camY = Math.max(minFlowerTopY, 1.8 + k * 14);
-  camera.position.set(camX, camY, camZ);
+  const baseCamX = Math.cos(angle) * radius;
+  const baseCamZ = Math.sin(angle) * radius;
+  const minFlowerTopY = getGroundHeight(baseCamX, baseCamZ) + FLOWER_TOP_CLEARANCE;
+  const baseCamY = Math.max(minFlowerTopY, 1.8 + k * 14);
 
   const form = THREE.MathUtils.smoothstep(p, 0.68, 0.92);
+
+  // Frame the full "for you" + hearts formation cleanly for the current screen aspect ratio
+  const vFovRad = THREE.MathUtils.degToRad(camera.fov);
+  const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * camera.aspect);
+  const formationWidth = 17.5; // hearts at x = ±6.6 + ~1.5 radius + margin
+  const fitDist = (formationWidth / 2) / Math.tan(hFovRad / 2);
+
+  const endCamX = 0;
+  const endCamZ = -14 + Math.max(18, fitDist);
+  const endCamY = Math.max(getGroundHeight(endCamX, endCamZ) + FLOWER_TOP_CLEARANCE, 9.6);
+
+  camera.position.set(
+    THREE.MathUtils.lerp(baseCamX, endCamX, form),
+    THREE.MathUtils.lerp(baseCamY, endCamY, form),
+    THREE.MathUtils.lerp(baseCamZ, endCamZ, form)
+  );
+
   const baseLookY = 2.2 + (1 - night) * 1.5;
   lookTarget.set(0, baseLookY, -4);
 
-  // Pull the look target slightly toward the "for you" + hearts formation (0, 11.2, -14)
-  // and gently bias toward the rising moon direction so both stay framed on 9:16.
+  // Pull the look target to the "for you" + hearts formation (0, 10.2, -14)
+  // and fade out the moon bias as `form` completes so narrow screens don't clip.
   moonDirTarget
     .copy(skyUniforms.uMoonDir.value)
     .multiplyScalar(28)
     .add(camera.position);
-  lookTarget.lerp(new THREE.Vector3(0, 11.2, -14), form * 0.78);
-  lookTarget.lerp(moonDirTarget, night * (0.14 + form * 0.12));
+  lookTarget.lerp(new THREE.Vector3(0, 10.2, -14), form);
+  lookTarget.lerp(moonDirTarget, night * (0.14 * (1 - form)));
   camera.lookAt(lookTarget);
 
   const posAttr = fireflyGeo.attributes.position;
