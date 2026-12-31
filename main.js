@@ -470,8 +470,8 @@ function buildTulipField() {
 
   const configs = [
     { variant: "classic", count: 950, mat: solidMat, maxR: 48 },
-    { variant: "double",  count: 420, mat: solidMat, maxR: 44 },
-    { variant: "bud",     count: 340, mat: stemMat,  maxR: 42 },
+    { variant: "double", count: 420, mat: solidMat, maxR: 44 },
+    { variant: "bud", count: 340, mat: stemMat, maxR: 42 },
     { variant: "classic", count: 260, mat: flameMat, maxR: 40 },
   ];
 
@@ -595,7 +595,7 @@ function sampleTextAndHearts(count) {
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, off.width, off.height);
   ctx.fillStyle = "#fff";
-  ctx.font = "170px 'Great Vibes', cursive";
+  ctx.font = "100px 'Great Vibes', cursive";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText("for you", off.width * 0.5, off.height * 0.58);
@@ -621,9 +621,9 @@ function sampleTextAndHearts(count) {
       const t = Math.random() * Math.PI * 2;
       const hx = 16 * Math.pow(Math.sin(t), 3);
       const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-      const side = i % 2 === 0 ? -7.5 : 7.5;
-      targets[i * 3] = side + hx * 0.13;
-      targets[i * 3 + 1] = 11.4 + hy * 0.13;
+      const side = i % 2 === 0 ? -6.6 : 6.6;
+      targets[i * 3] = side + hx * 0.095;
+      targets[i * 3 + 1] = 10.6 + hy * 0.095;
       targets[i * 3 + 2] = -14 + (Math.random() - 0.5) * 0.3;
     }
   }
