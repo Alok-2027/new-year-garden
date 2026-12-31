@@ -274,6 +274,7 @@ function createTulipPetalGeo(width, height, bellyOut, tipPinch, cupDepth) {
 
   for (let v = 0; v <= segV; v++) {
     const vt = v / segV;
+    // Smooth egg/chalice width envelope
     const env = Math.sin(Math.pow(vt, 0.78) * Math.PI);
     const pinch = vt > 0.75 ? 1 - ((vt - 0.75) / 0.25) * tipPinch : 1;
 
@@ -284,6 +285,7 @@ function createTulipPetalGeo(width, height, bellyOut, tipPinch, cupDepth) {
       const px = ux * width * 0.5 * (0.22 + 0.95 * env) * pinch;
       const py = vt * height;
 
+      // Bowl curve along height + cross-cup
       const bowl = Math.sin(vt * Math.PI * 0.92) * bellyOut;
       const crossCup = (1 - ux * ux) * cupDepth * Math.sin(vt * Math.PI);
       const pz = bowl + crossCup;
@@ -319,6 +321,7 @@ function createTulipCupGeometry(variant = "classic") {
   const parts = [];
 
   if (variant === "bud") {
+    // Tight closed tulip bud
     for (let i = 0; i < 4; i++) {
       const p = createTulipPetalGeo(0.24, 0.52, 0.08, 0.45, 0.06);
       p.rotateX(0.08);
@@ -327,6 +330,7 @@ function createTulipCupGeometry(variant = "classic") {
       parts.push(p);
     }
   } else if (variant === "double") {
+    // Fuller peony-like double tulip (like the pink & magenta ones in the photo)
     const rings = [
       { n: 6, r: 0.05, tilt: 0.16, w: 0.30, h: 0.46, belly: 0.10, cup: 0.08 },
       { n: 6, r: 0.11, tilt: 0.34, w: 0.38, h: 0.52, belly: 0.16, cup: 0.10 },
@@ -342,6 +346,7 @@ function createTulipCupGeometry(variant = "classic") {
       }
     });
   } else {
+    // Classic 6-petal chalice tulip (3 inner + 3 outer slightly offset)
     for (let i = 0; i < 3; i++) {
       const p = createTulipPetalGeo(0.36, 0.58, 0.14, 0.26, 0.09);
       p.rotateX(0.18);
@@ -363,6 +368,7 @@ function createTulipCupGeometry(variant = "classic") {
 
 function createTulipFoliageGeo() {
   const parts = [];
+  // Broad arching tulip leaves around the base/stem
   const leafCount = 4;
   for (let i = 0; i < leafCount; i++) {
     const leaf = createTulipPetalGeo(0.34, 1.05, 0.28, 0.65, 0.12);
@@ -381,6 +387,7 @@ function createTulipPetalTexture(mode = "solid") {
   const ctx = c.getContext("2d");
 
   if (mode === "flame") {
+    // Red body with warm yellow/gold flame edges (like the bi-color tulips in the photo)
     const g = ctx.createLinearGradient(0, 0, 256, 0);
     g.addColorStop(0.0, "#ffbe0b");
     g.addColorStop(0.18, "#e63946");
@@ -398,6 +405,7 @@ function createTulipPetalTexture(mode = "solid") {
     ctx.fillRect(0, 0, 256, 256);
   }
 
+  // Subtle vertical veins
   ctx.strokeStyle = "rgba(255,255,255,0.14)";
   ctx.lineWidth = 1.2;
   for (let i = 0; i < 20; i++) {
@@ -450,14 +458,14 @@ function buildTulipField() {
   addWindShader(flameMat, 0.12);
 
   const palette = [
-    0xf4a3b8,
-    0xe63946,
-    0xc9184a,
-    0xffd60a,
-    0xf8f9fa,
-    0xf48c06,
-    0x9d4edd,
-    0xffb3c6,
+    0xf4a3b8, // soft pink
+    0xe63946, // bright red
+    0xc9184a, // deep rose red
+    0xffd60a, // sunny yellow
+    0xf8f9fa, // crisp white
+    0xf48c06, // warm orange/apricot
+    0x9d4edd, // magenta/violet
+    0xffb3c6, // blush
   ];
 
   const configs = [
@@ -579,6 +587,8 @@ scene.add(smallMesh);
 // ============================================================================
 // 5. FIREFLIES ("for you" + hearts)
 // ============================================================================
+const FORMATION_CENTER = new THREE.Vector3(0, 10.6, -14);
+
 function sampleTextAndHearts(count) {
   const off = document.createElement("canvas");
   off.width = 900;
@@ -599,9 +609,9 @@ function sampleTextAndHearts(count) {
       if (img[(y * off.width + x) * 4] > 128) {
         textPts.push(
           new THREE.Vector3(
-            (x / off.width - 0.5) * 8.2,
-            (0.5 - y / off.height) * 3.2 + 9.6,
-            -14
+            (x / off.width - 0.5) * 7.6,
+            (0.5 - y / off.height) * 2.8 - 0.15,
+            0
           )
         );
       }
@@ -612,9 +622,9 @@ function sampleTextAndHearts(count) {
   for (let i = 0; i < count; i++) {
     if (i < count * 0.72 && textPts.length) {
       const p = textPts[i % textPts.length];
-      targets[i * 3] = p.x + (Math.random() - 0.5) * 0.1;
-      targets[i * 3 + 1] = p.y + (Math.random() - 0.5) * 0.1;
-      targets[i * 3 + 2] = p.z + (Math.random() - 0.5) * 0.2;
+      targets[i * 3] = FORMATION_CENTER.x + p.x + (Math.random() - 0.5) * 0.1;
+      targets[i * 3 + 1] = FORMATION_CENTER.y + p.y + (Math.random() - 0.5) * 0.1;
+      targets[i * 3 + 2] = FORMATION_CENTER.z + p.z + (Math.random() - 0.5) * 0.2;
     } else {
       const t = Math.random() * Math.PI * 2;
       const hx = 16 * Math.pow(Math.sin(t), 3);
@@ -623,10 +633,10 @@ function sampleTextAndHearts(count) {
         5 * Math.cos(2 * t) -
         2 * Math.cos(3 * t) -
         Math.cos(4 * t);
-      const side = i % 2 === 0 ? -3.8 : 3.8;
-      targets[i * 3] = side + hx * 0.068;
-      targets[i * 3 + 1] = 10.2 + hy * 0.068;
-      targets[i * 3 + 2] = -14 + (Math.random() - 0.5) * 0.25;
+      const side = i % 2 === 0 ? -3.45 : 3.45;
+      targets[i * 3] = FORMATION_CENTER.x + side + hx * 0.062;
+      targets[i * 3 + 1] = FORMATION_CENTER.y + 0.15 + hy * 0.062;
+      targets[i * 3 + 2] = FORMATION_CENTER.z + (Math.random() - 0.5) * 0.25;
     }
   }
   return targets;
@@ -657,7 +667,7 @@ scene.add(fireflies);
 
 const LOOP_SECONDS = 20;
 const t0 = performance.now();
-const FLOWER_TOP_CLEARANCE = 2.4;
+const FLOWER_TOP_CLEARANCE = 2.4; // ground + stem (~0.85..1.5) + bloom cup (~0.6) + skim buffer
 const moonDirTarget = new THREE.Vector3();
 const lookTarget = new THREE.Vector3();
 
@@ -700,12 +710,14 @@ function animate(now) {
   const baseLookY = 2.2 + (1 - night) * 1.5;
   lookTarget.set(0, baseLookY, -4);
 
+  // Pull the look target straight onto the centered "for you" + hearts formation
+  // so it stays dead-center on a 9:16 smartphone screen after forming.
   moonDirTarget
     .copy(skyUniforms.uMoonDir.value)
     .multiplyScalar(28)
     .add(camera.position);
-  lookTarget.lerp(new THREE.Vector3(0, 11.2, -14), form * 0.78);
-  lookTarget.lerp(moonDirTarget, night * (0.14 + form * 0.12));
+  lookTarget.lerp(FORMATION_CENTER, form);
+  lookTarget.lerp(moonDirTarget, night * (1 - form) * 0.14);
   camera.lookAt(lookTarget);
 
   const posAttr = fireflyGeo.attributes.position;
