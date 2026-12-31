@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>her-garden — Three.js</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Great+Vibes&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="reel">
+      <canvas id="scene"></canvas>
+
+      <header class="overlay-top">
+        
+        <div class="pov">POV</div>
+        <div class="headline">Happy New Year...</div>
+        <div class="subline">I wish this year brings lots of happiness in your life</div>
+        <div id="clock" class="clock">18:30 ☀</div>
+      </header>
+
+      <audio id="bg-music" src="./music.mp3" autoplay loop preload="auto"></audio>
+      <div id="audio-hint" class="audio-hint">Click anywhere for music</div>
+    </div>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+        }
+      }
+    </script>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
+
