@@ -587,8 +587,6 @@ scene.add(smallMesh);
 // ============================================================================
 // 5. FIREFLIES ("for you" + hearts)
 // ============================================================================
-const FORMATION_CENTER = new THREE.Vector3(0, 10.6, -14);
-
 function sampleTextAndHearts(count) {
   const off = document.createElement("canvas");
   off.width = 900;
@@ -607,13 +605,7 @@ function sampleTextAndHearts(count) {
   for (let y = 0; y < off.height; y += 4) {
     for (let x = 0; x < off.width; x += 4) {
       if (img[(y * off.width + x) * 4] > 128) {
-        textPts.push(
-          new THREE.Vector3(
-            (x / off.width - 0.5) * 7.6,
-            (0.5 - y / off.height) * 2.8 - 0.15,
-            0
-          )
-        );
+        textPts.push(new THREE.Vector3((x / off.width - 0.5) * 14, (0.5 - y / off.height) * 5.2 + 9.2, -14));
       }
     }
   }
@@ -622,21 +614,17 @@ function sampleTextAndHearts(count) {
   for (let i = 0; i < count; i++) {
     if (i < count * 0.72 && textPts.length) {
       const p = textPts[i % textPts.length];
-      targets[i * 3] = FORMATION_CENTER.x + p.x + (Math.random() - 0.5) * 0.1;
-      targets[i * 3 + 1] = FORMATION_CENTER.y + p.y + (Math.random() - 0.5) * 0.1;
-      targets[i * 3 + 2] = FORMATION_CENTER.z + p.z + (Math.random() - 0.5) * 0.2;
+      targets[i * 3] = p.x + (Math.random() - 0.5) * 0.14;
+      targets[i * 3 + 1] = p.y + (Math.random() - 0.5) * 0.14;
+      targets[i * 3 + 2] = p.z + (Math.random() - 0.5) * 0.25;
     } else {
       const t = Math.random() * Math.PI * 2;
       const hx = 16 * Math.pow(Math.sin(t), 3);
-      const hy =
-        13 * Math.cos(t) -
-        5 * Math.cos(2 * t) -
-        2 * Math.cos(3 * t) -
-        Math.cos(4 * t);
-      const side = i % 2 === 0 ? -3.45 : 3.45;
-      targets[i * 3] = FORMATION_CENTER.x + side + hx * 0.062;
-      targets[i * 3 + 1] = FORMATION_CENTER.y + 0.15 + hy * 0.062;
-      targets[i * 3 + 2] = FORMATION_CENTER.z + (Math.random() - 0.5) * 0.25;
+      const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      const side = i % 2 === 0 ? -6.6 : 6.6;
+      targets[i * 3] = side + hx * 0.095;
+      targets[i * 3 + 1] = 10.6 + hy * 0.095;
+      targets[i * 3 + 2] = -14 + (Math.random() - 0.5) * 0.3;
     }
   }
   return targets;
@@ -700,24 +688,40 @@ function animate(now) {
   const k = 1 - Math.min(1, elapsed / 6.5);
   const angle = p * Math.PI * 2.2;
   const radius = 3.2 + k * 24;
-  const camX = Math.cos(angle) * radius;
-  const camZ = Math.sin(angle) * radius;
-  const minFlowerTopY = getGroundHeight(camX, camZ) + FLOWER_TOP_CLEARANCE;
-  const camY = Math.max(minFlowerTopY, 1.8 + k * 14);
-  camera.position.set(camX, camY, camZ);
+  const baseCamX = Math.cos(angle) * radius;
+  const baseCamZ = Math.sin(angle) * radius;
+  const minFlowerTopY = getGroundHeight(baseCamX, baseCamZ) + FLOWER_TOP_CLEARANCE;
+  const baseCamY = Math.max(minFlowerTopY, 1.8 + k * 14);
 
   const form = THREE.MathUtils.smoothstep(p, 0.68, 0.92);
+
+  // Frame the full "for you" + hearts formation cleanly for the current screen aspect ratio
+  const vFovRad = THREE.MathUtils.degToRad(camera.fov);
+  const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * camera.aspect);
+  const formationWidth = 17.5; // hearts at x = ±6.6 + ~1.5 radius + margin
+  const fitDist = (formationWidth / 2) / Math.tan(hFovRad / 2);
+
+  const endCamX = 0;
+  const endCamZ = -14 + Math.max(18, fitDist);
+  const endCamY = Math.max(getGroundHeight(endCamX, endCamZ) + FLOWER_TOP_CLEARANCE, 9.6);
+
+  camera.position.set(
+    THREE.MathUtils.lerp(baseCamX, endCamX, form),
+    THREE.MathUtils.lerp(baseCamY, endCamY, form),
+    THREE.MathUtils.lerp(baseCamZ, endCamZ, form)
+  );
+
   const baseLookY = 2.2 + (1 - night) * 1.5;
   lookTarget.set(0, baseLookY, -4);
 
-  // Pull the look target straight onto the centered "for you" + hearts formation
-  // so it stays dead-center on a 9:16 smartphone screen after forming.
+  // Pull the look target to the "for you" + hearts formation (0, 10.2, -14)
+  // and fade out the moon bias as `form` completes so narrow screens don't clip.
   moonDirTarget
     .copy(skyUniforms.uMoonDir.value)
     .multiplyScalar(28)
     .add(camera.position);
-  lookTarget.lerp(FORMATION_CENTER, form);
-  lookTarget.lerp(moonDirTarget, night * (1 - form) * 0.14);
+  lookTarget.lerp(new THREE.Vector3(0, 10.2, -14), form);
+  lookTarget.lerp(moonDirTarget, night * (0.14 * (1 - form)));
   camera.lookAt(lookTarget);
 
   const posAttr = fireflyGeo.attributes.position;
