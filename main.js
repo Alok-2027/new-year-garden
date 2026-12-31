@@ -274,7 +274,6 @@ function createTulipPetalGeo(width, height, bellyOut, tipPinch, cupDepth) {
 
   for (let v = 0; v <= segV; v++) {
     const vt = v / segV;
-    // Smooth egg/chalice width envelope
     const env = Math.sin(Math.pow(vt, 0.78) * Math.PI);
     const pinch = vt > 0.75 ? 1 - ((vt - 0.75) / 0.25) * tipPinch : 1;
 
@@ -285,7 +284,6 @@ function createTulipPetalGeo(width, height, bellyOut, tipPinch, cupDepth) {
       const px = ux * width * 0.5 * (0.22 + 0.95 * env) * pinch;
       const py = vt * height;
 
-      // Bowl curve along height + cross-cup
       const bowl = Math.sin(vt * Math.PI * 0.92) * bellyOut;
       const crossCup = (1 - ux * ux) * cupDepth * Math.sin(vt * Math.PI);
       const pz = bowl + crossCup;
@@ -321,7 +319,6 @@ function createTulipCupGeometry(variant = "classic") {
   const parts = [];
 
   if (variant === "bud") {
-    // Tight closed tulip bud
     for (let i = 0; i < 4; i++) {
       const p = createTulipPetalGeo(0.24, 0.52, 0.08, 0.45, 0.06);
       p.rotateX(0.08);
@@ -330,7 +327,6 @@ function createTulipCupGeometry(variant = "classic") {
       parts.push(p);
     }
   } else if (variant === "double") {
-    // Fuller peony-like double tulip (like the pink & magenta ones in the photo)
     const rings = [
       { n: 6, r: 0.05, tilt: 0.16, w: 0.30, h: 0.46, belly: 0.10, cup: 0.08 },
       { n: 6, r: 0.11, tilt: 0.34, w: 0.38, h: 0.52, belly: 0.16, cup: 0.10 },
@@ -346,7 +342,6 @@ function createTulipCupGeometry(variant = "classic") {
       }
     });
   } else {
-    // Classic 6-petal chalice tulip (3 inner + 3 outer slightly offset)
     for (let i = 0; i < 3; i++) {
       const p = createTulipPetalGeo(0.36, 0.58, 0.14, 0.26, 0.09);
       p.rotateX(0.18);
@@ -368,7 +363,6 @@ function createTulipCupGeometry(variant = "classic") {
 
 function createTulipFoliageGeo() {
   const parts = [];
-  // Broad arching tulip leaves around the base/stem
   const leafCount = 4;
   for (let i = 0; i < leafCount; i++) {
     const leaf = createTulipPetalGeo(0.34, 1.05, 0.28, 0.65, 0.12);
@@ -387,7 +381,6 @@ function createTulipPetalTexture(mode = "solid") {
   const ctx = c.getContext("2d");
 
   if (mode === "flame") {
-    // Red body with warm yellow/gold flame edges (like the bi-color tulips in the photo)
     const g = ctx.createLinearGradient(0, 0, 256, 0);
     g.addColorStop(0.0, "#ffbe0b");
     g.addColorStop(0.18, "#e63946");
@@ -405,7 +398,6 @@ function createTulipPetalTexture(mode = "solid") {
     ctx.fillRect(0, 0, 256, 256);
   }
 
-  // Subtle vertical veins
   ctx.strokeStyle = "rgba(255,255,255,0.14)";
   ctx.lineWidth = 1.2;
   for (let i = 0; i < 20; i++) {
@@ -458,14 +450,14 @@ function buildTulipField() {
   addWindShader(flameMat, 0.12);
 
   const palette = [
-    0xf4a3b8, // soft pink
-    0xe63946, // bright red
-    0xc9184a, // deep rose red
-    0xffd60a, // sunny yellow
-    0xf8f9fa, // crisp white
-    0xf48c06, // warm orange/apricot
-    0x9d4edd, // magenta/violet
-    0xffb3c6, // blush
+    0xf4a3b8,
+    0xe63946,
+    0xc9184a,
+    0xffd60a,
+    0xf8f9fa,
+    0xf48c06,
+    0x9d4edd,
+    0xffb3c6,
   ];
 
   const configs = [
@@ -585,7 +577,7 @@ for (let i = 0; i < SMALL_COUNT; i++) {
 scene.add(smallMesh);
 
 // ============================================================================
-// 5. FIREFLIES ("for you" + hearts)
+// 5. FIREFLIES ("for you" + hearts) — scaled & framed for smartphone portrait
 // ============================================================================
 function sampleTextAndHearts(count) {
   const off = document.createElement("canvas");
@@ -595,7 +587,7 @@ function sampleTextAndHearts(count) {
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, off.width, off.height);
   ctx.fillStyle = "#fff";
-  ctx.font = "100px 'Great Vibes', cursive";
+  ctx.font = "140px 'Great Vibes', cursive";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText("for you", off.width * 0.5, off.height * 0.58);
@@ -605,7 +597,13 @@ function sampleTextAndHearts(count) {
   for (let y = 0; y < off.height; y += 4) {
     for (let x = 0; x < off.width; x += 4) {
       if (img[(y * off.width + x) * 4] > 128) {
-        textPts.push(new THREE.Vector3((x / off.width - 0.5) * 14, (0.5 - y / off.height) * 5.2 + 9.2, -14));
+        textPts.push(
+          new THREE.Vector3(
+            (x / off.width - 0.5) * 5.6,
+            (0.5 - y / off.height) * 2.2 + 9.8,
+            -14
+          )
+        );
       }
     }
   }
@@ -614,17 +612,21 @@ function sampleTextAndHearts(count) {
   for (let i = 0; i < count; i++) {
     if (i < count * 0.72 && textPts.length) {
       const p = textPts[i % textPts.length];
-      targets[i * 3] = p.x + (Math.random() - 0.5) * 0.14;
-      targets[i * 3 + 1] = p.y + (Math.random() - 0.5) * 0.14;
-      targets[i * 3 + 2] = p.z + (Math.random() - 0.5) * 0.25;
+      targets[i * 3] = p.x + (Math.random() - 0.5) * 0.08;
+      targets[i * 3 + 1] = p.y + (Math.random() - 0.5) * 0.08;
+      targets[i * 3 + 2] = p.z + (Math.random() - 0.5) * 0.16;
     } else {
       const t = Math.random() * Math.PI * 2;
       const hx = 16 * Math.pow(Math.sin(t), 3);
-      const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-      const side = i % 2 === 0 ? -6.6 : 6.6;
-      targets[i * 3] = side + hx * 0.095;
-      targets[i * 3 + 1] = 10.6 + hy * 0.095;
-      targets[i * 3 + 2] = -14 + (Math.random() - 0.5) * 0.3;
+      const hy =
+        13 * Math.cos(t) -
+        5 * Math.cos(2 * t) -
+        2 * Math.cos(3 * t) -
+        Math.cos(4 * t);
+      const side = i % 2 === 0 ? -2.4 : 2.4;
+      targets[i * 3] = side + hx * 0.048;
+      targets[i * 3 + 1] = 10.1 + hy * 0.048;
+      targets[i * 3 + 2] = -14 + (Math.random() - 0.5) * 0.2;
     }
   }
   return targets;
@@ -655,9 +657,10 @@ scene.add(fireflies);
 
 const LOOP_SECONDS = 20;
 const t0 = performance.now();
-const FLOWER_TOP_CLEARANCE = 2.4; // ground + stem (~0.85..1.5) + bloom cup (~0.6) + skim buffer
+const FLOWER_TOP_CLEARANCE = 2.4;
 const moonDirTarget = new THREE.Vector3();
 const lookTarget = new THREE.Vector3();
+const formationCenter = new THREE.Vector3(0, 10.0, -14);
 
 function formatClock(progress) {
   const totalMinutes = Math.round(18 * 60 + 30 + progress * (2.5 * 60));
@@ -688,39 +691,32 @@ function animate(now) {
   const k = 1 - Math.min(1, elapsed / 6.5);
   const angle = p * Math.PI * 2.2;
   const radius = 3.2 + k * 24;
-  const baseCamX = Math.cos(angle) * radius;
-  const baseCamZ = Math.sin(angle) * radius;
-  const minFlowerTopY = getGroundHeight(baseCamX, baseCamZ) + FLOWER_TOP_CLEARANCE;
-  const baseCamY = Math.max(minFlowerTopY, 1.8 + k * 14);
+  let camX = Math.cos(angle) * radius;
+  let camZ = Math.sin(angle) * radius;
+  const minFlowerTopY = getGroundHeight(camX, camZ) + FLOWER_TOP_CLEARANCE;
+  let camY = Math.max(minFlowerTopY, 1.8 + k * 14);
 
   const form = THREE.MathUtils.smoothstep(p, 0.68, 0.92);
 
-  // Frame the full "for you" + hearts formation cleanly for the current screen aspect ratio
-  const vFovRad = THREE.MathUtils.degToRad(camera.fov);
-  const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * camera.aspect);
-  const formationWidth = 17.5; // hearts at x = ±6.6 + ~1.5 radius + margin
-  const fitDist = (formationWidth / 2) / Math.tan(hFovRad / 2);
+  // Pull camera straight in front of the formation so it never clips on portrait screens
+  const portraitPull = camera.aspect < 1 ? (1 - camera.aspect) * 14 : 0;
+  const targetCamX = 0;
+  const targetCamY = 3.8;
+  const targetCamZ = 4.0 + portraitPull;
+  camX = THREE.MathUtils.lerp(camX, targetCamX, form);
+  camY = THREE.MathUtils.lerp(camY, targetCamY, form);
+  camZ = THREE.MathUtils.lerp(camZ, targetCamZ, form);
 
-  const endCamX = 0;
-  const endCamZ = -14 + Math.max(18, fitDist);
-  const endCamY = Math.max(getGroundHeight(endCamX, endCamZ) + FLOWER_TOP_CLEARANCE, 9.6);
-
-  camera.position.set(
-    THREE.MathUtils.lerp(baseCamX, endCamX, form),
-    THREE.MathUtils.lerp(baseCamY, endCamY, form),
-    THREE.MathUtils.lerp(baseCamZ, endCamZ, form)
-  );
+  camera.position.set(camX, camY, camZ);
 
   const baseLookY = 2.2 + (1 - night) * 1.5;
   lookTarget.set(0, baseLookY, -4);
 
-  // Pull the look target to the "for you" + hearts formation (0, 10.2, -14)
-  // and fade out the moon bias as `form` completes so narrow screens don't clip.
   moonDirTarget
     .copy(skyUniforms.uMoonDir.value)
     .multiplyScalar(28)
     .add(camera.position);
-  lookTarget.lerp(new THREE.Vector3(0, 10.2, -14), form);
+  lookTarget.lerp(formationCenter, form * 0.92);
   lookTarget.lerp(moonDirTarget, night * (0.14 * (1 - form)));
   camera.lookAt(lookTarget);
 
